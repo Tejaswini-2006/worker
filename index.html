@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>farmer.com - Worker Enrollment & Hiring</title>
+    <style>
+        /* Reset & base */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/773511eb-e395-4e1b-9910-6b26a8513a8c.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        /* Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 37, 65, 0.7);
+            z-index: -1;
+        }
+
+        header {
+            background: rgba(2, 45, 77, 0.85);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        header h1 {
+            font-weight: 800;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: #90caf9;
+            letter-spacing: 0.06em;
+            user-select: none;
+        }
+
+        nav button {
+            background: transparent;
+            border: none;
+            color: #90caf9;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        nav button:hover,
+        nav button:focus {
+            background-color: #90caf9;
+            color: #023043;
+            outline: none;
+        }
+
+        main {
+            flex-grow: 1;
+            max-width: 1100px;
+            margin: 32px auto 48px;
+            padding: 0 16px;
+        }
+
+        section {
+            background: rgba(255 255 255 / 0.08);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            padding: 24px 32px;
+            margin-bottom: 48px;
+            backdrop-filter: saturate(180%) blur(16px);
+        }
+
+        section h2 {
+            color: #a5d8ff;
+            font-weight: 800;
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            margin-bottom: 24px;
+            user-select: none;
+        }
+
+        /* Enroll Form */
+        form {
+            display: grid;
+            gap: 16px 24px;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        form label {
+            display: flex;
+            flex-direction: column;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #bbdefb;
+        }
+
+        form input[type="text"],
+        form input[type="email"],
+        form input[type="tel"],
+        form input[type="number"],
+        form input[type="file"],
+        form textarea {
+            margin-top: 8px;
+            border-radius: 10px;
+            border: none;
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 40px;
+        }
+
+        form textarea {
+            min-height: 80px;
+        }
+
+        form input[type="file"] {
+            background: #90caf9;
+            color: #023043;
+            cursor: pointer;
+            padding: 8px 12px;
+            width: fit-content;
+        }
+
+        form input[type="submit"] {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: box-shadow 0.4s ease, transform 0.3s ease;
+            user-select: none;
+        }
+
+        form input[type="submit"]:hover,
+        form input[type="submit"]:focus {
+            box-shadow: 0 0 16px #8b5cf6aa;
+            outline: none;
+            transform: translateY(-3px);
+        }
+
+        /* Image Preview */
+        #image-preview {
+            grid-column: 2 / 3;
+            width: 100%;
+            max-width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid #90caf9;
+            justify-self: center;
+            align-self: start;
+            background-color: #031f3e;
+        }
+
+        /* Make form single column on mobile */
+        @media (max-width: 720px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            #image-preview {
+                grid-column: 1 / -1;
+                justify-self: center;
+            }
+        }
+
+        /* Workers Listing Cards Grid */
+        #workers-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .worker-card {
+            background: rgba(24, 39, 54, 0.85);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .worker-card:hover,
+        .worker-card:focus-within {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px #8b5cf6aa;
+        }
+
+        .worker-image-container {
+            height: 180px;
+            border-radius: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .worker-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .worker-info {
+            color: #bbdefb;
+        }
+
+        .worker-info h3 {
+            margin: 0 0 8px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #90caf9;
+        }
+
+        .worker-info p {
+            margin: 4px 0;
+            font-size: 1rem;
+        }
+
+        .worker-skills {
+            font-style: italic;
+            color: #a5d8ff;
+        }
+
+        .expected-salary {
+            font-weight: 700;
+            color: #8b5cf6;
+        }
+
+        /* New contact info style for worker cards */
+        .worker-contact {
+            font-weight: 600;
+            color: #a0c4ff;
+        }
+
+        /* Clear Data Button */
+        #clear-data {
+            background: transparent;
+            border: 2px solid #8b5cf6;
+            color: #8b5cf6;
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: background-color 0.3s ease;
+            margin: 0 auto;
+            display: block;
+        }
+
+        #clear-data:hover,
+        #clear-data:focus {
+            background-color: #8b5cf6;
+            color: white;
+            outline: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header role="banner">
+        <h1>farmer.com</h1>
+        <nav aria-label="Primary Navigation">
+            <button id="btn-show-enroll" aria-controls="enroll-section" aria-expanded="true" aria-current="page">Enroll</button>
+            <button id="btn-show-workers" aria-controls="workers-section" aria-expanded="false">View Workers</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="enroll-section" aria-label="Worker Enrollment Section" tabindex="-1">
+            <h2>Worker Enrollment</h2>
+            <form id="worker-form" novalidate aria-describedby="form-description">
+                <div id="form-description" hidden>
+                    Form to enroll as a farm worker. Enter name, age, address, contact phone and email, work skills, expected salary, and upload your image.
+                </div>
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" autocomplete="name" maxlength="50" required aria-required="true" placeholder="Enter your full name" />
+
+                <label for="age">Age *</label>
+                <input type="number" id="age" name="age" min="18" max="80" required aria-required="true" placeholder="18 to 80 years" />
+
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" name="phone" placeholder="+91 9876543210" pattern="^(\+91)?[\s-]?[0-9]{10}$" required aria-required="true" maxlength="15" />
+
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="example@example.com" required aria-required="true" maxlength="100" />
+
+                <label for="address">Address *</label>
+                <textarea id="address" name="address" rows="3" maxlength="200" required aria-required="true" placeholder="Enter your full address including city/state"></textarea>
+
+                <label for="work">Work Skills *</label>
+                <textarea id="work" name="work" rows="3" maxlength="300" required aria-required="true" placeholder="Describe the farm work you can do"></textarea>
+
+                <label for="salary">Expected Salary (₹ per month) *</label>
+                <input type="number" id="salary" name="salary" min="1000" max="100000" required aria-required="true" placeholder="Approximate monthly salary you're expecting" />
+
+                <label for="image">Upload Your Image *</label>
+                <input type="file" id="image" name="image" accept="image/*" aria-required="true" required />
+
+                <img id="image-preview" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/97b450f0-ab64-4dd4-8bf1-985835382e47.png" alt="Preview of uploaded farmer or farm workman image" role="img" aria-live="polite" />
+
+                <input type="submit" value="Enroll Worker" aria-label="Submit enrollment form" />
+            </form>
+        </section>
+
+        <section id="workers-section" aria-label="Registered Workers Section" tabindex="-1" hidden>
+            <h2>Available Workers</h2>
+            <div id="workers-list" aria-live="polite" aria-relevant="additions removals"></div>
+            <button id="clear-data" aria-label="Clear all enrolled worker data">Clear All Enrollments</button>
+        </section>
+    </main>
+
+    <script>
+        // Cached DOM
+        const form = document.getElementById('worker-form');
+        const imageInput = document.getElementById('image');
+        const imagePreview = document.getElementById('image-preview');
+        const workersList = document.getElementById('workers-list');
+        const enrollSection = document.getElementById('enroll-section');
+        const workersSection = document.getElementById('workers-section');
+        const btnShowEnroll = document.getElementById('btn-show-enroll');
+        const btnShowWorkers = document.getElementById('btn-show-workers');
+        const clearDataBtn = document.getElementById('clear-data');
+
+        // LocalStorage keys
+        const STORAGE_KEY = 'farmwork_india_workers';
+
+        // Current workers array
+        let workers = [];
+
+        // Utility: Save workers array to localStorage
+        function saveWorkers() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(workers));
+        }
+
+        // Utility: Load workers from localStorage
+        function loadWorkers() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    workers = JSON.parse(data);
+                } catch {
+                    workers = [];
+                }
+            } else {
+                workers = [];
+            }
+        }
+
+        // Utility: Create an element with props and children
+        function createElement(tag, props, ...children) {
+            const el = document.createElement(tag);
+            if (props) {
+                Object.entries(props).forEach(([key, value]) => {
+                    if (key === 'className') el.className = value;
+                    else if (key === 'htmlFor') el.htmlFor = value;
+                    else if (key.startsWith('aria')) el.setAttribute(key, value);
+                    else el[key] = value;
+                });
+            }
+            children.forEach(child => {
+                if (typeof child === 'string') el.appendChild(document.createTextNode(child));
+                else if (child) el.appendChild(child);
+            });
+            return el;
+        }
+
+        // Create worker card markup for each worker
+        function renderWorkerCard(worker, index) {
+            const container = createElement('article', {
+                className: 'worker-card',
+                tabIndex: '0',
+                role: 'region',
+                'aria-label': `Farm workman ${worker.name}, age ${worker.age}`
+            });
+            // Image container with fallback alt text
+            const imgContainer = createElement('div', {
+                className: 'worker-image-container'
+            });
+            const img = createElement('img', {
+                src: worker.image || 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b47b2dc9-6c4e-433e-ab36-72862177f109.png',
+                alt: `Photo of farmer or farm workman ${worker.name} ready for farm work`,
+                loading: 'lazy'
+            });
+            imgContainer.appendChild(img);
+
+            const infoDiv = createElement('div', {
+                className: 'worker-info'
+            });
+            const nameEl = createElement('h3', null, worker.name);
+            const ageEl = createElement('p', null, `Age: ${worker.age}`);
+            const addrEl = createElement('p', null, `Address: ${worker.address}`);
+            const contactPhone = createElement('p', {
+                className: 'worker-contact'
+            }, `Phone: ${worker.phone}`);
+            const contactEmail = createElement('p', {
+                className: 'worker-contact'
+            }, `Email: ${worker.email}`);
+            const skillsEl = createElement('p', {
+                className: 'worker-skills'
+            }, `Skills: ${worker.work}`);
+            const salaryEl = createElement('p', {
+                className: 'expected-salary'
+            }, `Expected Salary: ₹${worker.salary}/month`);
+
+            infoDiv.append(nameEl, ageEl, addrEl, contactPhone, contactEmail, skillsEl, salaryEl);
+            container.append(imgContainer, infoDiv);
+            return container;
+        }
+
+        // Render all workers on page
+        function renderWorkersList() {
+            workersList.innerHTML = '';
+            if (!workers.length) {
+                workersList.textContent = 'No workers have enrolled yet.';
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            workers.forEach((worker, i) => {
+                fragment.appendChild(renderWorkerCard(worker, i));
+            });
+            workersList.appendChild(fragment);
+        }
+
+        // Update image preview on file input change
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files[0];
+            if (!file) {
+                imagePreview.src = 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0e6f04ad-e19a-41ca-b973-d03392fd7976.png';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                imagePreview.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Show or hide sections - enroll is default visible
+        function showEnrollSection() {
+            enrollSection.hidden = false;
+            workersSection.hidden = true;
+            btnShowEnroll.setAttribute('aria-expanded', 'true');
+            btnShowWorkers.setAttribute('aria-expanded', 'false');
+            btnShowEnroll.setAttribute('aria-current', 'page');
+            btnShowWorkers.removeAttribute('aria-current');
+            enrollSection.focus();
+        }
+
+        function showWorkersSection() {
+            enrollSection.hidden = true;
+            workersSection.hidden = false;
+            btnShowEnroll.setAttribute('aria-expanded', 'false');
+            btnShowWorkers.setAttribute('aria-expanded', 'true');
+            btnShowWorkers.setAttribute('aria-current', 'page');
+            btnShowEnroll.removeAttribute('aria-current');
+            workersSection.focus();
+        }
+
+        btnShowEnroll.addEventListener('click', showEnrollSection);
+        btnShowWorkers.addEventListener('click', () => {
+            loadWorkers();
+            renderWorkersList();
+            showWorkersSection();
+        });
+
+        // Form submission handler
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            // Validate inputs via constraint validation API
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Gather data from the form
+            const name = form.name.value.trim();
+            const age = Number(form.age.value);
+            const phone = form.phone.value.trim();
+            const email = form.email.value.trim();
+            const address = form.address.value.trim();
+            const work = form.work.value.trim();
+            const salary = Number(form.salary.value);
+
+            // Handle image upload as base64 string
+            const file = form.image.files[0];
+            if (!file) {
+                alert('Please upload your image.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imageData = event.target.result;
+
+                // Create worker object
+                const worker = {
+                    name,
+                    age,
+                    phone,
+                    email,
+                    address,
+                    work,
+                    salary,
+                    image: imageData
+                };
+
+                // Add new worker to array, save, and update UI
+                workers.push(worker);
+                saveWorkers();
+                alert('Enrollment successful! You can now view all workers.');
+
+                // Reset form and preview
+                form.reset();
+                imagePreview.src = 'https://placehold.co/180x180?text=No+Image&font=roboto';
+
+                // Switch to workers section to see the new entry
+                renderWorkersList();
+                showWorkersSection();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Clear all worker data
+        clearDataBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all enrolled worker data? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                workers = [];
+                renderWorkersList();
+                alert('All worker data cleared.');
+            }
+        });
+
+        // Initial load workers (empty array if none)
+        loadWorkers();
+    </script>
+</body>
+
+</html>
